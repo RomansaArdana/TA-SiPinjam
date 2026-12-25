@@ -63,25 +63,78 @@ Dokumentasi ini mencatat penggunaan AI sebagai asisten belajar (copilot) dalam p
 
 ---
 
-## MILESTONE 3 — Autentikasi dan Session PHP (Upcoming)
-*(Akan dicatat saat pengerjaan alur form login, proteksi session, dan proses logout)*
+## MILESTONE 3 — Autentikasi dan Session PHP
+
+### Log 6: Proteksi Halaman Menggunakan Session PHP (Arda)
+- **Tanggal** : 25 Desember 2026
+- **Tujuan** : Membantu memahami cara memeriksa session pada halaman internal agar halaman peminjaman dan form barang hanya bisa dibuka setelah login.
+- **Prompt** : *"Bagaimana cara membuat satu file pengecekan session PHP (auth guard) yang bisa di-include di banyak halaman, supaya user yang belum login otomatis diarahkan ke halaman login?"*
+- **Bagian yang dibantu** : Contoh struktur pengecekan `session_status()`, `$_SESSION['user_id']`, dan fungsi helper `isLoggedIn()`, `requireLogin()`, serta `currentUser()` pada `includes/auth.php`.
+- **Penjelasan mahasiswa** : Saat pengguna membuka halaman terproteksi (`pages/peminjaman/index.php`, `pages/peminjaman/tambah.php`, atau `pages/barang/tambah.php`), baris pertama file langsung memanggil `includes/auth.php`. File ini menjalankan `session_start()` secara aman lalu memeriksa apakah `$_SESSION['user_id']` tersedia. Jika tidak tersedia, aplikasi mengirim `header('Location: /TA-SiPinjam/pages/auth/login.php?pesan=belum_login')` dan langsung menghentikan eksekusi dengan `exit` agar HTML halaman tidak terkirim. Khusus di `index.php`, diset `$skipAuthCheck = true` agar hanya mengecek `isLoggedIn()` untuk mengarahkan ke dashboard atau login.
+- **Penyesuaian mahasiswa** : Menyesuaikan nama variabel session (`user_id`, `username`, `nama_lengkap`, `role`) dengan kesepakatan tim, membersihkan karakter UTF-8 BOM di `index.php` agar tidak memicu error `Headers already sent`, dan merapikan komentar kode.
+- **Pengujian** : Membuka `index.php`, `pages/peminjaman/index.php`, `pages/peminjaman/tambah.php`, dan `pages/barang/tambah.php` tanpa login; semuanya mengarahkan ke halaman login (`302` dengan body kosong). Setelah session admin diaktifkan, seluruh halaman tampil normal tanpa error.
+
+*(Catatan: Log proses login/logout PHP oleh Aldeo dan proteksi halaman master data oleh Abymael ditambahkan setelah branch mereka di-merge.)*
 
 ---
 
-## MILESTONE 4 — Database dan Fitur Read (Upcoming)
-*(Akan dicatat saat pembuatan tabel MySQL, koneksi PHP, dan menampilkan data nyata di tabel serta dashboard)*
+## MILESTONE 4 — Database dan Fitur Read
+
+### Log 7: Struktur Database MySQL, Koneksi MySQLi, dan Baca Data Peminjaman (Arda)
+- **Tanggal** : 25 Desember 2026
+- **Tujuan** : Membantu merancang relasi 4 tabel database MySQL (`users`, `kategori`, `barang`, `peminjaman`), koneksi MySQLi, serta cara menampilkan data peminjaman dengan `JOIN`.
+- **Prompt** : *"Bagaimana cara menyusun relasi Foreign Key antara tabel kategori, barang, peminjaman, dan users di MySQL, lalu menampilkan data peminjaman beserta nama barangnya di PHP menggunakan MySQLi?"*
+- **Bagian yang dibantu** : Ide struktur kolom + constraint `FOREIGN KEY` di `database/sipinjam.sql`, pola koneksi MySQLi di `config/database.example.php`, serta contoh query `SELECT ... JOIN` untuk `pages/peminjaman/index.php`.
+- **Penjelasan mahasiswa** : Ketika halaman `pages/peminjaman/index.php` dibuka (setelah lolos cek session `auth.php`), PHP memuat koneksi `$conn` dari `config/database.php`. Aplikasi menjalankan query agregat (`COUNT` dan `SUM CASE WHEN`) pada tabel `peminjaman` untuk mengisi 4 kartu ringkasan status, lalu menjalankan `SELECT p.*, b.kode_barang, b.nama_barang FROM peminjaman p JOIN barang b ON p.barang_id = b.id` agar nama dan kode barang ikut tampil bersama data peminjam. Tabel `barang` terhubung ke `kategori` lewat `kategori_id`, sedangkan `peminjaman` terhubung ke `barang` lewat `barang_id` dan ke `users` lewat `user_id`.
+- **Penyesuaian mahasiswa** : Membuat hash password akun demo (`admin123` dan `petugas123`) menggunakan `password_hash()` PHP, menyamakan jumlah `stok_tersedia` ke-12 barang dengan 12 data peminjaman awal, menyimpan kredensial lokal di `config/database.php` (masuk `.gitignore`), dan menghentikan service `MySQL80` agar port `3306` bisa dipakai MySQL XAMPP.
+- **Pengujian** : Mengimport `database/sipinjam.sql` di phpMyAdmin berhasil tanpa error (`users` 2 baris, `kategori` 5 baris, `barang` 12 baris, `peminjaman` 12 baris), dan halaman `pages/peminjaman/index.php` berhasil menampilkan data nyata dari MySQL.
+
+*(Catatan: Log migrasi login & dashboard SQL oleh Aldeo serta Read data barang & kategori oleh Abymael ditambahkan setelah branch mereka di-merge.)*
 
 ---
 
-## MILESTONE 5 — Create dan Update Data (Upcoming)
-*(Akan dicatat saat pembuatan form input, proses simpan/update ke database, dan validasi)*
+## MILESTONE 5 — Create dan Update Data
+
+### Log 8: Flash Message, Validasi PHP, dan Sinkronisasi Stok pada Create/Update Peminjaman (Arda)
+- **Tanggal** : 25 Desember 2026
+- **Tujuan** : Membantu memahami cara membuat pesan notifikasi sekali tampil (flash message), validasi input di server PHP, dan transaksi database agar stok barang tetap sinkron saat tambah/edit peminjaman.
+- **Prompt** : *"Bagaimana cara membuat flash message session setelah redirect di PHP, serta bagaimana cara memperbarui stok barang secara aman saat transaksi peminjaman ditambah atau diubah statusnya menjadi dikembalikan?"*
+- **Bagian yang dibantu** : Pola helper `setFlash()` / `renderFlash()` pada `includes/flash.php` serta konsep `begin_transaction()` / `commit()` / `rollback()` untuk sinkronisasi stok di `pages/peminjaman/tambah.php`.
+- **Penjelasan mahasiswa** : Pengguna memulai proses dari tombol **+ Catat peminjaman** atau tombol **Edit** (`tambah.php?edit=ID`). Request `POST` diterima oleh `pages/peminjaman/tambah.php` (setelah cek session `auth.php`, `user_id` diambil dari `$_SESSION['user_id']`). Validasi dilakukan dua lapis: di browser oleh `assets/js/validation.js` dan di server oleh PHP (kolom wajib, `jumlah >= 1`, `tanggal_kembali >= tanggal_pinjam`, dan `jumlah <= stok_tersedia`). Proses penyimpanan ke tabel `peminjaman` dan pembaruan `stok_tersedia` di tabel `barang` dibungkus `$conn->begin_transaction()` agar keduanya berhasil bersamaan atau batal bersamaan jika terjadi error. Saat tambah berstatus `dipinjam`/`terlambat`, stok dikurangi; saat mode edit, stok lama dikembalikan dulu baru stok baru disesuaikan sehingga perubahan status ke `dikembalikan` otomatis mengembalikan stok. Hasilnya, pesan disimpan lewat `setFlash()` dan pengguna diarahkan ke `index.php` untuk menampilkan notifikasi satu kali.
+- **Penyesuaian mahasiswa** : Menyamakan nama input (`barang_id`, `jumlah`, `tanggal_pinjam`, `tanggal_kembali`) dan ID pesan error (`...-error`) agar cocok dengan validasi JS tim, serta menambahkan fungsi `buatKodePinjam()` otomatis (`PMJ-YYYY-NNN`).
+- **Pengujian** : Diuji langsung ke database `sipinjam`: input kosong, tanggal kembali sebelum tanggal pinjam, dan pinjam melebihi stok (`10 > 4`) ditolak oleh PHP; catat pinjam 2 unit Tripod Kamera mengurangi stok `4 -> 2` dan memunculkan flash hijau yang hilang saat refresh; edit status ke `dikembalikan` mengembalikan stok `2 -> 4`.
+
+*(Catatan: Log Create/Update data barang oleh Aldeo dan kategori oleh Abymael ditambahkan setelah branch mereka di-merge.)*
 
 ---
 
-## MILESTONE 6 — Delete, Pagination AJAX, dan Penyempurnaan (Upcoming)
-*(Akan dicatat saat penerapan konfirmasi hapus data dan pagination jQuery AJAX)*
+## MILESTONE 6 — Delete, Pagination AJAX, dan Penyempurnaan
+
+### Log 9: Hapus Peminjaman dengan Konfirmasi dan Pagination jQuery AJAX (Arda)
+- **Tanggal** : 25 Desember 2026
+- **Tujuan** : Membantu memahami cara membuat proses hapus data yang aman (mengembalikan stok jika masih dipinjam) dan cara menerapkan pagination, filter status, serta pencarian tanpa reload halaman dengan jQuery AJAX.
+- **Prompt** : *"Bagaimana cara membuat pagination, filter status, dan pencarian tabel menggunakan jQuery AJAX (`$.ajax`) dengan query SQL `LIMIT` dan `OFFSET` di PHP agar pindah halaman tidak me-reload seluruh halaman?"*
+- **Bagian yang dibantu** : Alur request `$.ajax()` dan event delegation `$(document).on('click', '.page-btn', ...)` di `assets/js/peminjaman.js`, perhitungan `LIMIT`/`OFFSET` di `pages/peminjaman/ajax_peminjaman.php`, serta alur transaksi hapus di `pages/peminjaman/hapus.php`.
+- **Penjelasan mahasiswa** :
+  - **Alur Pagination & Filter AJAX:** Saat pengguna memilih dropdown filter status, mengetik di kotak pencarian (dengan jeda 300ms), atau mengklik tombol nomor halaman di `pages/peminjaman/index.php`, skrip `assets/js/peminjaman.js` mengirim request `GET` via `$.ajax()` ke `pages/peminjaman/ajax_peminjaman.php` dengan parameter `page`, `status`, dan `cari`. Setelah cek session `auth.php`, PHP menyusun kondisi `WHERE` menggunakan prepared statement (`bind_param`), menghitung total halaman dari `COUNT(*)`, mengambil 5 baris dengan `LIMIT ? OFFSET ?`, lalu mengembalikan potongan HTML tabel + tombol pagination (atau pesan data kosong jika 0 baris) ke `#peminjaman-ajax-container` tanpa reload halaman.
+  - **Alur Hapus Data:** Saat tombol **Hapus** diklik, dialog konfirmasi JavaScript muncul dulu. Jika disetujui, form mengirim `POST` (`id`) ke `pages/peminjaman/hapus.php`. Setelah cek session dan validasi `id`, di dalam transaksi database PHP mengecek status transaksi: jika masih `dipinjam`/`terlambat`, `stok_tersedia` pada tabel `barang` dikembalikan dulu, lalu baris dihapus dengan `DELETE FROM peminjaman WHERE id = ?`, dan user diarahkan balik ke `index.php` dengan flash message sukses.
+- **Penyesuaian mahasiswa** : Memasang proteksi `includes/auth.php` di `ajax_peminjaman.php` dan `hapus.php`, merapikan tampilan badge `terlambat` dan tombol pagination di `assets/css/peminjaman.css`, serta menambahkan flag `window.sipinjamDeleteConfirmBound` agar konfirmasi hapus tidak muncul dua kali saat digabung dengan `confirm_delete.js`.
+- **Pengujian** : Diuji live ke MySQL: pindah halaman 1 -> 2 -> 3 (5 data/halaman) berjalan via XHR tanpa reload, filter `dipinjam` menampilkan 6 data (2 halaman), pencarian `Proyektor` menampilkan 2 data, pencarian `zzzzzz` menampilkan pesan data kosong, dan hapus transaksi aktif mengembalikan stok barang `3 -> 4` dengan flash message sukses.
+
+*(Catatan: Log setup jQuery global oleh Aldeo serta Delete & Pagination AJAX daftar barang oleh Abymael ditambahkan setelah branch mereka di-merge.)*
 
 ---
 
 ## MILESTONE 7 — Pengujian, Deployment, dan Presentasi (Upcoming)
 *(Akan dicatat saat proses hosting web, perapian akhir, dan persiapan demo)*
+
+---
+
+## Ringkasan Alur Code Walkthrough (Bagian J — Bagian Arda)
+
+| Fitur | Tombol / Halaman Pemicu | File PHP Penerima | Validasi & Session | Tabel & Query Utama | Hasil ke Pengguna |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| **Proteksi Halaman (M3)** | Akses URL internal langsung | `includes/auth.php` | Cek `$_SESSION['user_id']` | - | Redirect `302` ke `login.php?pesan=belum_login` jika belum login |
+| **Read & Pagination AJAX (M4 & M6)** | Dropdown filter, kotak cari, tombol halaman di `pages/peminjaman/index.php` | `pages/peminjaman/ajax_peminjaman.php` | Cek session `auth.php`, whitelist status, prepared statement `LIKE` | `peminjaman` JOIN `barang` (`COUNT(*)`, `LIMIT ? OFFSET ?`) | Tabel & tombol halaman diperbarui di `#peminjaman-ajax-container` tanpa reload, atau pesan data kosong |
+| **Tambah & Edit Peminjaman (M5)** | Tombol `+ Catat peminjaman` / `Edit` -> submit form | `pages/peminjaman/tambah.php` | Validasi JS (`validation.js`) + PHP (wajib, `jumlah >= 1`, `tanggal_kembali >= tanggal_pinjam`, cek stok) + `$_SESSION['user_id']` | `begin_transaction()`: `INSERT`/`UPDATE peminjaman` + `UPDATE barang` (sinkronisasi `stok_tersedia`) | Redirect ke `index.php` + flash message sukses sekali tampil (`includes/flash.php`) |
+| **Hapus Peminjaman (M6)** | Tombol `Hapus` + dialog konfirmasi | `pages/peminjaman/hapus.php` | Wajib `POST`, cek session `auth.php`, validasi `id > 0` | `begin_transaction()`: kembalikan `stok_tersedia` di `barang` (jika aktif) + `DELETE FROM peminjaman` | Redirect ke `index.php` + flash message berhasil dihapus & stok kembali |

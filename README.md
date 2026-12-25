@@ -1,254 +1,153 @@
 # SIPINJAM - Sistem Peminjaman Inventaris
 
-![PHP](https://img.shields.io/badge/PHP-Native-777BB4?logo=php&logoColor=white)
-![MySQL](https://img.shields.io/badge/MySQL%2FMariaDB-Database-4479A1?logo=mysql&logoColor=white)
-![jQuery](https://img.shields.io/badge/jQuery-AJAX-0769AD?logo=jquery&logoColor=white)
-![HTML5](https://img.shields.io/badge/HTML5-Markup-E34F26?logo=html5&logoColor=white)
-![CSS3](https://img.shields.io/badge/CSS3-Styling-1572B6?logo=css3&logoColor=white)
-![JavaScript](https://img.shields.io/badge/JavaScript-Logic-F7DF1E?logo=javascript&logoColor=black)
+Aplikasi web sederhana untuk mengelola data barang inventaris, kategori barang, dan pencatatan sirkulasi peminjaman serta pengembalian barang secara terstruktur.
 
 ---
 
-## Deskripsi
+## Anggota Kelompok
 
-**SIPINJAM** merupakan aplikasi berbasis web yang digunakan untuk membantu organisasi, instansi, dan perusahaan dalam mengelola barang inventaris serta proses peminjaman barang secara lebih terstruktur.
-
-Aplikasi ini memungkinkan admin untuk mengelola data kategori barang, data inventaris, dan data peminjaman. Selain itu, admin dapat memantau ketersediaan barang, status peminjaman, serta riwayat peminjaman melalui satu sistem.
-
-Pada versi awal, **admin atau petugas inventaris menjadi pengguna utama sistem**. Peminjam tidak perlu memiliki akun untuk menggunakan aplikasi. Data peminjam akan dicatat pada saat proses peminjaman dilakukan.
-
-### Alur Utama
-
-```
-Login Admin → Dashboard → Kelola Kategori → Kelola Barang → Kelola Peminjaman → Memantau Status → Melihat Riwayat
-```
+| No | Nama | Peran Utama |
+| --- | --- | --- |
+| 1 | Romansa Ardana Putra | Auth guard, skema dan koneksi database, modul transaksi peminjaman (CRUD dan pagination AJAX), integrasi Git, deployment |
+| 2 | Aldeo | Layout induk, login dan logout PHP, dashboard dinamis, CRUD data barang, validasi dan konfirmasi hapus, pengujian |
+| 3 | Abymael | Proteksi halaman master data, daftar dan CRUD kategori, read dan delete barang, pagination AJAX daftar barang, dokumentasi |
 
 ---
 
-## Latar Belakang
+## Deskripsi Singkat Aplikasi
 
-Peminjaman barang inventaris masih sering dilakukan secara manual sehingga pencatatan data peminjaman kurang rapi dan sulit untuk dipantau. Selain itu, ketersediaan barang dan riwayat peminjaman juga menjadi lebih sulit untuk diketahui.
+SIPINJAM (Sistem Peminjaman Inventaris) dirancang untuk membantu organisasi, laboratorium kampus, dan instansi dalam menggantikan pencatatan peminjaman inventaris manual.
 
-Oleh karena itu, direncanakan sebuah sistem peminjaman inventaris berbasis web yang dapat membantu admin dalam mengelola data barang, memantau status peminjaman, serta menyimpan riwayat peminjaman dengan lebih teratur.
-
-### Permasalahan
-
-1. Pencatatan peminjaman barang masih dilakukan secara manual sehingga data kurang terorganisir.
-2. Admin kesulitan mengetahui barang yang tersedia dan barang yang sedang dipinjam.
-3. Riwayat peminjaman sulit ditelusuri kembali karena belum tersimpan secara terstruktur.
-4. Data barang dan kategori membutuhkan pengelolaan yang lebih teratur.
-5. Pemantauan status peminjaman menjadi kurang efektif apabila dilakukan secara manual.
-
-### Tujuan
-
-1. Membantu organisasi, instansi, dan perusahaan dalam mengelola data barang inventaris.
-2. Mempermudah admin dalam mengelola kategori dan data barang.
-3. Mempermudah proses pencatatan dan pengelolaan peminjaman barang.
-4. Membantu admin mengetahui ketersediaan dan status barang.
-5. Menyimpan riwayat peminjaman agar mudah ditelusuri kembali.
-6. Mengurangi ketergantungan pada pencatatan peminjaman secara manual.
-7. Menerapkan konsep pemrograman berbasis web seperti HTML, CSS, JavaScript, PHP, MySQL/MariaDB, CRUD, session, dan jQuery AJAX.
-
----
-
-## Target Pengguna
-
-Target penggunaan SIPINJAM adalah **organisasi, instansi, dan perusahaan** yang membutuhkan sistem untuk membantu mengelola barang inventaris dan peminjamannya.
-
-- **Organisasi** - Mengelola peminjaman peralatan organisasi seperti kamera, proyektor, laptop, dan perlengkapan kegiatan.
-- **Instansi** - Mengelola inventaris dan peminjaman fasilitas yang digunakan oleh pegawai atau anggota.
-- **Perusahaan** - Mengelola peminjaman barang kerja seperti laptop, kamera, proyektor, dan perangkat pendukung.
+Pengguna utama aplikasi adalah admin atau petugas inventaris. Peminjam tidak perlu membuat akun karena data peminjam dicatat langsung oleh petugas saat transaksi peminjaman berlangsung. Sistem secara otomatis memantau ketersediaan stok barang saat dipinjam maupun saat dikembalikan.
 
 ---
 
 ## Fitur Utama
 
-Berikut adalah fitur-fitur utama yang direncanakan untuk SIPINJAM:
-
-### Login dan Logout
-
-- Admin dapat masuk ke sistem menggunakan username dan password.
-- Admin dapat keluar dari sistem dan session akan dihapus.
-- Halaman pengelolaan data hanya dapat diakses oleh pengguna yang sudah login (proteksi halaman).
-
-### Dashboard
-
-- Total barang inventaris.
-- Jumlah barang tersedia.
-- Jumlah barang sedang dipinjam.
-- Total transaksi peminjaman.
-- Tanggal dan waktu saat ini (ditampilkan menggunakan JavaScript).
-
-### Kategori Barang
-
-- Menampilkan daftar kategori.
-- Menambahkan kategori baru.
-- Mengedit kategori.
-- Menghapus kategori (dengan konfirmasi).
-
-### List Barang
-
-- Menampilkan daftar seluruh barang inventaris (nama, kategori, kondisi, lokasi, status).
-- Menambahkan barang baru.
-- Mengedit data barang.
-- Menghapus data barang (dengan konfirmasi).
-- **Pencarian** berdasarkan nama barang.
-- **Pagination** menggunakan jQuery AJAX (tanpa reload halaman).
-
-### Peminjaman Barang
-
-- Menampilkan daftar peminjaman.
-- Menambahkan transaksi peminjaman baru melalui form.
-- Mengedit data peminjaman.
-- Melihat detail peminjaman.
-- Menghapus data peminjaman (dengan konfirmasi).
-- **Filter** berdasarkan status peminjaman (Menunggu, Dipinjam, Dikembalikan, Dibatalkan).
-
-### Form Peminjaman
-
-Form digunakan untuk mencatat transaksi peminjaman baru dengan data:
-
-- Nama peminjam.
-- Identitas peminjam (NIM/NIP/ID).
-- Pilihan barang.
-- Tanggal peminjaman.
-- Tanggal rencana pengembalian.
-- Keterangan.
-
-Form akan melakukan validasi input agar data yang dimasukkan sesuai.
-
-### Fitur Teknis
-
-- **CRUD** lengkap (Create, Read, Update, Delete) untuk kategori, barang, dan peminjaman.
-- **Pagination** dengan jQuery AJAX pada halaman daftar barang.
-- **Pencarian** nama barang pada halaman daftar barang.
-- **Filter** status pada halaman peminjaman.
-- **JavaScript** untuk tanggal/waktu, validasi form, dan konfirmasi sebelum menghapus data.
-- **Responsive design**.
-
-### Rencana Pengembangan Lanjutan
-
-Fitur-fitur berikut direncanakan sebagai pengembangan lanjutan setelah fitur utama selesai:
-
-- Upload foto barang.
-- Cetak bukti peminjaman.
-- Filter berdasarkan rentang tanggal.
-- Peringatan barang terlambat dikembalikan.
-- Riwayat aktivitas pengguna.
+1. **Autentikasi dan Session PHP**
+   - Login, logout, dan penyimpanan sesi pengguna menggunakan PHP session.
+   - Proteksi halaman internal (`includes/auth.php`) agar halaman data hanya dapat diakses setelah login.
+2. **Dashboard Ringkasan**
+   - Menampilkan ringkasan total barang, barang tersedia, barang sedang dipinjam, total peminjaman, kondisi barang, dan daftar peminjaman terbaru.
+   - Menampilkan tanggal dan waktu secara real-time menggunakan JavaScript.
+3. **Kelola Kategori Barang**
+   - Menampilkan daftar kategori beserta jumlah barang per kategori, tambah kategori, edit kategori, pencarian, dan hapus kategori dengan konfirmasi.
+4. **Kelola Data Barang**
+   - Menampilkan daftar barang inventaris, tambah dan edit data barang, pencarian berdasarkan nama atau kode barang, pagination berbasis jQuery AJAX tanpa reload halaman, serta hapus data dengan konfirmasi.
+5. **Kelola Transaksi Peminjaman**
+   - Mencatat peminjaman baru dan mengubah data atau status peminjaman (`menunggu`, `dipinjam`, `dikembalikan`, `terlambat`, `dibatalkan`).
+   - Sinkronisasi `stok_tersedia` otomatis pada tabel `barang` saat barang dipinjam, dikembalikan, dibatalkan, atau dihapus.
+   - Filter status, pencarian, dan pagination menggunakan jQuery AJAX tanpa reload halaman.
+6. **Validasi Input dan Notifikasi**
+   - Validasi form dilakukan di sisi browser (JavaScript) dan di sisi server (PHP).
+   - Pesan sukses atau gagal ditampilkan menggunakan flash message (`includes/flash.php`).
 
 ---
 
 ## Teknologi yang Digunakan
 
-| Teknologi | Fungsi |
+| Teknologi | Kegunaan |
 | --- | --- |
-| **HTML5** | Struktur halaman |
-| **CSS3** | Styling dan layout responsif |
-| **JavaScript** | Interaksi, validasi form, tanggal/waktu |
-| **jQuery** | AJAX pagination dan interaksi DOM |
-| **PHP Native** | Server-side logic dan session management |
-| **MySQL / MariaDB** | Database |
+| HTML5 | Struktur halaman web semantik |
+| CSS3 | Penataan tampilan dan layout responsif desktop serta mobile |
+| JavaScript | Penampil tanggal/waktu real-time, validasi form di browser, konfirmasi hapus |
+| jQuery (AJAX) | Pagination, filter status, dan pencarian data tanpa memuat ulang halaman |
+| PHP Native | Logika aplikasi, autentikasi session, dan operasi CRUD |
+| MySQL / MariaDB | Penyimpanan data relasional |
+| Git dan GitHub | Pengelolaan versi dan kolaborasi tim |
 
 ---
 
-## Struktur Folder
+## Cara Instalasi Lokal (XAMPP)
 
-Berikut adalah rancangan struktur folder proyek SIPINJAM:
+1. Pastikan **XAMPP** (PHP 8.x dan MySQL/MariaDB) sudah terpasang di komputer.
+2. Clone repository ke dalam folder `htdocs` XAMPP:
+   ```bash
+   cd C:\xampp\htdocs
+   git clone https://github.com/RomansaArdana/TA-SiPinjam.git
+   ```
+3. Buka **XAMPP Control Panel**, lalu klik **Start** pada **Apache** dan **MySQL**.
+4. Buat dan isi database dengan cara:
+   - Buka `http://localhost/phpmyadmin`.
+   - Pilih menu **Import**, unggah file `database/sipinjam.sql`, lalu klik **Import**.
+5. Siapkan file koneksi database lokal:
+   - Salin file `config/database.example.php` menjadi `config/database.php`.
+   - Sesuaikan nilai `$dbHost`, `$dbUser`, `$dbPass`, `$dbName`, dan `$dbPort` dengan pengaturan MySQL lokal (default XAMPP: `localhost`, `root`, password kosong, `sipinjam`, port `3306`).
+6. Buka aplikasi di browser melalui alamat:
+   ```
+   http://localhost/TA-SiPinjam/
+   ```
 
-```
-SIPINJAM/
+---
+
+## Struktur Database dan File SQL
+
+Skema tabel beserta data awal tersedia pada file: `database/sipinjam.sql` (nama database: `sipinjam`).
+
+| Tabel | Primary Key | Foreign Key | Kolom Utama |
+| --- | --- | --- | --- |
+| `users` | `id` | - | `username` (UNIQUE), `password` (hash bcrypt), `nama_lengkap`, `role` (`admin` / `petugas`), `created_at` |
+| `kategori` | `id` | - | `kode_kategori` (UNIQUE), `nama_kategori`, `deskripsi`, `created_at` |
+| `barang` | `id` | `kategori_id` merujuk ke `kategori.id` | `kode_barang` (UNIQUE), `nama_barang`, `stok_total`, `stok_tersedia`, `kondisi` (`Baik` / `Rusak Ringan` / `Rusak Berat`), `lokasi`, `keterangan`, `created_at` |
+| `peminjaman` | `id` | `barang_id` merujuk ke `barang.id`, `user_id` merujuk ke `users.id` | `kode_pinjam` (UNIQUE), `nama_peminjam`, `identitas`, `no_telp`, `jumlah`, `tanggal_pinjam`, `tanggal_kembali`, `keperluan`, `status` (`menunggu` / `dipinjam` / `dikembalikan` / `terlambat` / `dibatalkan`), `created_at` |
+
+### Relasi Antar Tabel
+
+- Satu `kategori` dapat memiliki banyak `barang` (one-to-many melalui `barang.kategori_id`).
+- Satu `barang` dapat tercatat pada banyak transaksi `peminjaman` (one-to-many melalui `peminjaman.barang_id`).
+- Satu `users` (admin atau petugas) dapat mencatat banyak transaksi `peminjaman` (one-to-many melalui `peminjaman.user_id`).
+
+---
+
+## Struktur Folder Proyek
+
+```text
+TA-SiPinjam/
 ├── assets/
-│   ├── css/                    # File stylesheet
-│   ├── js/                     # File JavaScript
-│   └── img/                    # Gambar dan logo
-├── config/                     # Konfigurasi (koneksi database, dsb.)
-├── database/                   # File SQL untuk pembuatan database
-├── includes/                   # Komponen reusable (header, footer, auth)
+│   ├── css/                  # File stylesheet (style, responsive, form, peminjaman)
+│   ├── img/                  # Aset gambar
+│   └── js/                   # Script jam real-time, validasi, login, dan AJAX
+├── config/
+│   ├── database.example.php  # Template konfigurasi koneksi database
+│   └── database.php          # Koneksi database lokal (diabaikan oleh .gitignore)
+├── database/
+│   └── sipinjam.sql          # File SQL struktur tabel dan data awal
+├── includes/
+│   ├── auth.php              # Pengecekan session dan proteksi halaman
+│   ├── flash.php             # Helper pesan notifikasi sekali tampil
+│   ├── footer.php            # Footer dan pemanggilan script global
+│   ├── header.php            # Tag head dan navbar
+│   └── sidebar.php           # Navigasi menu samping
 ├── pages/
-│   ├── auth/                   # Halaman login dan logout
-│   ├── dashboard/              # Halaman dashboard
-│   ├── kategori/               # Halaman kelola kategori
-│   ├── barang/                 # Halaman kelola barang
-│   └── peminjaman/             # Halaman kelola peminjaman
-├── README.md                   # Dokumentasi proyek
-└── index.php                   # Entry point aplikasi
+│   ├── auth/                 # Halaman login dan logout
+│   ├── barang/               # Daftar barang, tambah/edit, hapus, dan AJAX
+│   ├── dashboard/            # Halaman ringkasan inventaris
+│   ├── kategori/             # Daftar kategori, tambah/edit, dan hapus
+│   └── peminjaman/           # Daftar peminjaman, tambah/edit, hapus, dan AJAX
+├── AI_USAGE_LOG.md           # Dokumentasi penggunaan AI per milestone
+├── README.md                 # Dokumentasi utama proyek
+└── index.php                 # Halaman awal (redirect sesuai status login)
 ```
-
-> **Catatan:** Struktur ini merupakan rancangan awal. File-file di dalam setiap folder akan dibuat secara bertahap pada milestone berikutnya.
 
 ---
 
-## Halaman yang Direncanakan
+## Akun Demo
 
-Berikut adalah daftar halaman yang direncanakan untuk SIPINJAM:
+Akun berikut sudah tersedia secara otomatis setelah mengimport `database/sipinjam.sql`:
 
-| No | Halaman | Keterangan |
+| Role | Username | Password |
 | --- | --- | --- |
-| 1 | **Login** | Form login admin dengan username dan password. |
-| 2 | **Dashboard** | Ringkasan informasi inventaris: total barang, barang tersedia, barang dipinjam, total peminjaman, serta tanggal dan waktu. |
-| 3 | **Kategori Barang** | Menampilkan daftar kategori barang dengan aksi tambah, edit, dan hapus. |
-| 4 | **Tambah / Edit Kategori** | Form untuk menambahkan atau mengubah data kategori. |
-| 5 | **List Barang** | Menampilkan daftar inventaris dengan pencarian nama barang dan pagination AJAX. |
-| 6 | **Tambah / Edit Barang** | Form untuk menambahkan atau mengubah data barang (nama, kategori, kondisi, lokasi, status). |
-| 7 | **List Peminjaman** | Menampilkan daftar peminjaman dengan filter berdasarkan status. |
-| 8 | **Form / Edit Peminjaman** | Form untuk menambahkan atau mengubah transaksi peminjaman. |
-| 9 | **Detail Peminjaman** | Menampilkan informasi lengkap dari satu transaksi peminjaman. |
-| 10 | **Logout** | Mengakhiri session dan mengembalikan admin ke halaman login. |
+| Admin | `admin` | `admin123` |
+| Petugas | `petugas` | `petugas123` |
 
 ---
 
-## Wireframe Milestone 1
+## Tautan Aplikasi Hasil Hosting
 
-Pada tahap Milestone 1, wireframe yang dibuat meliputi:
-
-1. **Login** - Tampilan halaman login admin.
-2. **Dashboard** - Tampilan ringkasan informasi inventaris dan peminjaman.
-3. **Daftar Barang** - Tampilan daftar barang dengan pencarian dan pagination.
-4. **Form Peminjaman** - Tampilan form untuk mencatat transaksi peminjaman baru.
-
-Wireframe disimpan di dalam folder `wireframe/` dan digunakan sebagai acuan pengembangan antarmuka pada tahap berikutnya.
+- **Live Demo:** *(Akan diisi setelah proses deployment hosting pada Milestone 7 selesai)*
 
 ---
 
-## Ruang Lingkup Milestone 1
+## Tautan Repository
 
-Milestone 1 berfokus pada **perencanaan dan perancangan proyek**. Tahap ini mencakup:
-
-- Identitas dan konsep aplikasi.
-- Latar belakang dan permasalahan.
-- Tujuan aplikasi.
-- Target pengguna.
-- Fitur utama yang direncanakan.
-- Rancangan halaman.
-- Wireframe.
-- Struktur folder awal.
-- Repository Git.
-- README.
-
-> **Catatan:** Implementasi kode (PHP, CSS, JavaScript) dan pembuatan database akan dilakukan pada milestone berikutnya secara bertahap.
-
----
-
-## Struktur Navigasi
-
-```
-Login
-  │
-  ▼
-Dashboard
-  ├── Dashboard
-  ├── Kategori Barang
-  │     ├── Daftar Kategori
-  │     ├── Tambah Kategori
-  │     └── Edit Kategori
-  ├── Data Barang
-  │     ├── Daftar Barang
-  │     ├── Tambah Barang
-  │     └── Edit Barang
-  ├── Peminjaman
-  │     ├── Daftar Peminjaman
-  │     ├── Tambah Peminjaman
-  │     ├── Detail Peminjaman
-  │     └── Edit Peminjaman
-  └── Logout
-```
+- **GitHub:** https://github.com/RomansaArdana/TA-SiPinjam
