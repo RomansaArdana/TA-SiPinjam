@@ -1,4 +1,31 @@
 <?php
+require_once __DIR__ . '/../../includes/auth.php';
+require_once __DIR__ . '/../../config/database.php';
+require_once __DIR__ . '/../../includes/flash.php';
+
+// Hitung ringkasan jumlah transaksi berdasarkan status dari database
+$ringkasan = [
+    'total'        => 0,
+    'dipinjam'     => 0,
+    'dikembalikan' => 0,
+    'terlambat'    => 0,
+];
+
+$queryRingkasan = $conn->query(
+    "SELECT
+        COUNT(*) AS total,
+        SUM(CASE WHEN status = 'dipinjam' THEN 1 ELSE 0 END) AS dipinjam,
+        SUM(CASE WHEN status = 'dikembalikan' THEN 1 ELSE 0 END) AS dikembalikan,
+        SUM(CASE WHEN status = 'terlambat' THEN 1 ELSE 0 END) AS terlambat
+     FROM peminjaman"
+);
+if ($queryRingkasan && $row = $queryRingkasan->fetch_assoc()) {
+    $ringkasan['total']        = (int) ($row['total'] ?? 0);
+    $ringkasan['dipinjam']     = (int) ($row['dipinjam'] ?? 0);
+    $ringkasan['dikembalikan'] = (int) ($row['dikembalikan'] ?? 0);
+    $ringkasan['terlambat']    = (int) ($row['terlambat'] ?? 0);
+}
+
 $pageTitle  = 'Daftar Peminjaman';
 $activeMenu = 'peminjaman';
 
@@ -7,14 +34,34 @@ include __DIR__ . '/../../includes/sidebar.php';
 ?>
 <link rel="stylesheet" href="../../assets/css/form.css">
 <link rel="stylesheet" href="../../assets/css/peminjaman.css">
-<script src="../../assets/js/peminjaman.js" defer></script>
 
-<div class="page-header">
+<div class="page-head">
     <div>
         <h1 class="page-title">Daftar peminjaman</h1>
-        <p class="page-intro">Pantau barang yang sedang dipinjam dan riwayat peminjaman.</p>
+        <p class="page-intro">Pantau barang yang sedang dipinjam dan riwayat peminjaman dari database.</p>
     </div>
-    <a class="btn btn-primary" href="tambah.php">Catat peminjaman</a>
+    <a class="btn btn-primary" href="tambah.php">+ Catat peminjaman</a>
+</div>
+
+<?php renderFlash(); ?>
+
+<div class="summary-row-4">
+    <div class="summary-box">
+        <p>Total Transaksi</p>
+        <strong><?= $ringkasan['total'] ?></strong>
+    </div>
+    <div class="summary-box">
+        <p>Sedang Dipinjam</p>
+        <strong><?= $ringkasan['dipinjam'] ?></strong>
+    </div>
+    <div class="summary-box">
+        <p>Sudah Dikembalikan</p>
+        <strong><?= $ringkasan['dikembalikan'] ?></strong>
+    </div>
+    <div class="summary-box">
+        <p>Terlambat</p>
+        <strong><?= $ringkasan['terlambat'] ?></strong>
+    </div>
 </div>
 
 <div class="toolbar">
@@ -25,98 +72,25 @@ include __DIR__ . '/../../includes/sidebar.php';
             <option value="menunggu">Menunggu</option>
             <option value="dipinjam">Dipinjam</option>
             <option value="dikembalikan">Dikembalikan</option>
+            <option value="terlambat">Terlambat</option>
             <option value="dibatalkan">Dibatalkan</option>
         </select>
     </div>
-    <p class="result-count" id="result-count" aria-live="polite"></p>
+
+    <div class="search-form">
+        <label for="cari-peminjaman" class="field-label">Cari peminjaman</label>
+        <input type="text" id="cari-peminjaman" placeholder="Kode, nama peminjam, atau barang">
+        <button type="button" id="btn-reset-filter" class="btn btn-secondary">Reset</button>
+    </div>
 </div>
 
-<div class="table-wrap" tabindex="0" role="region" aria-label="Tabel daftar peminjaman, bisa digeser ke samping">
-    <table class="data-table">
-        <thead>
-            <tr>
-                <th scope="col">No</th>
-                <th scope="col">Peminjam</th>
-                <th scope="col">Barang</th>
-                <th scope="col">Status</th>
-                <th scope="col">Tanggal pinjam</th>
-                <th scope="col">Rencana kembali</th>
-                <th scope="col">Aksi</th>
-            </tr>
-        </thead>
-        <tbody id="peminjaman-body">
-            <tr data-status="menunggu">
-                <td>1</td>
-                <td>Peminjam Contoh 1</td>
-                <td>Proyektor Epson</td>
-                <td><span class="badge badge-menunggu">Menunggu</span></td>
-                <td><time datetime="2026-11-09">9 Nov 2026</time></td>
-                <td><time datetime="2026-11-10">10 Nov 2026</time></td>
-                <td class="aksi">
-                    <button type="button" class="btn btn-small btn-secondary" disabled>Detail</button>
-                    <a href="tambah.php?edit=1" class="btn btn-small btn-secondary">Edit</a>
-                    <button type="button" class="btn btn-small btn-secondary" disabled>Hapus</button>
-                </td>
-            </tr>
-            <tr data-status="dipinjam">
-                <td>2</td>
-                <td>Peminjam Contoh 2</td>
-                <td>Laptop ASUS</td>
-                <td><span class="badge badge-dipinjam">Dipinjam</span></td>
-                <td><time datetime="2026-11-03">3 Nov 2026</time></td>
-                <td><time datetime="2026-11-07">7 Nov 2026</time></td>
-                <td class="aksi">
-                    <button type="button" class="btn btn-small btn-secondary" disabled>Detail</button>
-                    <a href="tambah.php?edit=2" class="btn btn-small btn-secondary">Edit</a>
-                    <button type="button" class="btn btn-small btn-secondary" disabled>Hapus</button>
-                </td>
-            </tr>
-            <tr data-status="dipinjam">
-                <td>3</td>
-                <td>Peminjam Contoh 3</td>
-                <td>Kabel HDMI</td>
-                <td><span class="badge badge-dipinjam">Dipinjam</span></td>
-                <td><time datetime="2026-11-04">4 Nov 2026</time></td>
-                <td><time datetime="2026-11-06">6 Nov 2026</time></td>
-                <td class="aksi">
-                    <button type="button" class="btn btn-small btn-secondary" disabled>Detail</button>
-                    <a href="tambah.php?edit=3" class="btn btn-small btn-secondary">Edit</a>
-                    <button type="button" class="btn btn-small btn-secondary" disabled>Hapus</button>
-                </td>
-            </tr>
-            <tr data-status="dikembalikan">
-                <td>4</td>
-                <td>Peminjam Contoh 4</td>
-                <td>Proyektor Epson</td>
-                <td><span class="badge badge-dikembalikan">Dikembalikan</span></td>
-                <td><time datetime="2026-10-27">27 Okt 2026</time></td>
-                <td><time datetime="2026-10-29">29 Okt 2026</time></td>
-                <td class="aksi">
-                    <button type="button" class="btn btn-small btn-secondary" disabled>Detail</button>
-                    <a href="tambah.php?edit=4" class="btn btn-small btn-secondary">Edit</a>
-                    <button type="button" class="btn btn-small btn-secondary" disabled>Hapus</button>
-                </td>
-            </tr>
-            <tr data-status="dikembalikan">
-                <td>5</td>
-                <td>Peminjam Contoh 5</td>
-                <td>Laptop ASUS</td>
-                <td><span class="badge badge-dikembalikan">Dikembalikan</span></td>
-                <td><time datetime="2026-10-20">20 Okt 2026</time></td>
-                <td><time datetime="2026-10-22">22 Okt 2026</time></td>
-                <td class="aksi">
-                    <button type="button" class="btn btn-small btn-secondary" disabled>Detail</button>
-                    <a href="tambah.php?edit=5" class="btn btn-small btn-secondary">Edit</a>
-                    <button type="button" class="btn btn-small btn-secondary" disabled>Hapus</button>
-                </td>
-            </tr>
-        </tbody>
-    </table>
+<!-- Kontainer yang diperbarui otomatis oleh jQuery AJAX tanpa reload halaman -->
+<div id="peminjaman-ajax-container">
+    <?php include __DIR__ . '/ajax_peminjaman.php'; ?>
 </div>
 
-<p class="empty-state" id="empty-state" hidden>
-    Tidak ada peminjaman dengan status ini. Pilih status lain pada filter, atau pilih Semua status.
-</p>
+<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+<script src="../../assets/js/peminjaman.js"></script>
 
 <?php
 include __DIR__ . '/../../includes/footer.php';

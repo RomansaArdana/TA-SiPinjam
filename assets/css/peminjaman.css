@@ -171,6 +171,83 @@
     border-color: var(--galat);
 }
 
+.badge-terlambat {
+    background: #FEE2E2;
+    color: #991B1B;
+    border-color: #DC2626;
+}
+
+.flash-alert {
+    padding: 0.75rem 1rem;
+    margin-bottom: 1rem;
+    border: 1px solid;
+    border-radius: var(--radius);
+    font-weight: 500;
+}
+
+.flash-success {
+    background: #DCFCE7;
+    color: #14532D;
+    border-color: #15803D;
+}
+
+.flash-danger {
+    background: #FEE2E2;
+    color: #991B1B;
+    border-color: #DC2626;
+}
+
+.flash-warning {
+    background: #FEF3C7;
+    color: #78350F;
+    border-color: #B45309;
+}
+
+.form-hapus {
+    display: inline-block;
+    margin-left: 0.5rem;
+}
+
+.btn-danger {
+    background: #DC2626;
+    color: #FFFFFF;
+    border: 1px solid #B91C1C;
+}
+
+.btn-danger:hover {
+    background: #B91C1C;
+}
+
+.page-btn.active {
+    background: var(--aksen);
+    color: #FFFFFF;
+    border-color: var(--aksen);
+}
+
+.ajax-loading {
+    opacity: 0.6;
+    pointer-events: none;
+}
+
+.summary-row-4 {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1rem;
+    margin-bottom: 1.25rem;
+}
+
+@media (min-width: 48rem) {
+    .summary-row-4 {
+        grid-template-columns: repeat(4, 1fr);
+    }
+}
+
+.item-meta {
+    display: block;
+    font-size: 0.8125rem;
+    color: var(--teks-redup);
+}
+
 .kondisi-baik {
     color: #14532D;
     font-weight: 600;
