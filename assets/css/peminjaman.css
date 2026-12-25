@@ -1,4 +1,4 @@
-/* Gaya tabel data, filter, pencarian, dan badge status (Peminjaman, Barang, Kategori). */
+/* gaya tabel, filter, badge status, flash message, dan pagination */
 
 .page-head {
     display: flex;

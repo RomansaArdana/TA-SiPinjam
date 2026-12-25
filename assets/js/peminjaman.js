@@ -1,5 +1,4 @@
-/* Pagination, filter status, dan pencarian peminjaman berbasis jQuery AJAX.
-   Perpindahan halaman tidak memuat ulang seluruh halaman web. */
+// script jquery ajax untuk pagination, filter status, dan cari data peminjaman tanpa reload
 
 $(document).ready(function () {
     var $wadah = $('#peminjaman-ajax-container');
@@ -12,6 +11,7 @@ $(document).ready(function () {
         return;
     }
 
+    // panggil ajax_peminjaman.php lalu ganti isi tabel tanpa reload halaman
     function muatDataPeminjaman(halaman) {
         var status = $filterStatus.val() || 'semua';
         var cari = $.trim($inputCari.val() || '');
@@ -42,12 +42,12 @@ $(document).ready(function () {
         });
     }
 
-    // Saat dropdown filter status diubah, kembali ke halaman 1
+    // kalau filter status ganti, balik ke halaman 1
     $filterStatus.on('change', function () {
         muatDataPeminjaman(1);
     });
 
-    // Pencarian instan dengan jeda singkat (debounce 300ms) agar query tidak berlebihan
+    // tunggu 300ms pas ngetik biar gak kirim request tiap 1 huruf
     $inputCari.on('input', function () {
         clearTimeout(timerKetik);
         timerKetik = setTimeout(function () {
@@ -55,14 +55,14 @@ $(document).ready(function () {
         }, 300);
     });
 
-    // Tombol reset mengembalikan filter ke awal
+    // reset filter dan pencarian ke awal
     $tombolReset.on('click', function () {
         $filterStatus.val('semua');
         $inputCari.val('');
         muatDataPeminjaman(1);
     });
 
-    // Event delegation untuk tombol pagination yang dimuat ulang lewat AJAX
+    // tangkap klik tombol nomor halaman yang dimuat lewat ajax
     $(document).on('click', '.page-btn', function (e) {
         e.preventDefault();
         if ($(this).is(':disabled')) {
@@ -72,7 +72,7 @@ $(document).ready(function () {
         muatDataPeminjaman(halamanTujuan);
     });
 
-    // Konfirmasi sebelum menghapus data (dilindungi flag agar tidak ganda jika confirm_delete.js aktif)
+    // munculin konfirmasi sebelum hapus data (pakai flag biar gak dobel)
     if (!window.sipinjamDeleteConfirmBound) {
         window.sipinjamDeleteConfirmBound = true;
         $(document).on('submit', '.form-hapus', function (e) {

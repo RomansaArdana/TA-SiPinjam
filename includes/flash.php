@@ -1,13 +1,11 @@
 <?php
-/**
- * SIPINJAM - Flash Message Helper (Pola Post/Redirect/Get)
- * Menampilkan pesan sukses/error satu kali setelah redirect.
- */
+// helper pesan notifikasi sekali tampil setelah redirect (biar hilang pas di-refresh)
 
 if (session_status() === PHP_SESSION_NONE) {
     session_start();
 }
 
+// simpan pesan sementara ke session
 if (!function_exists('setFlash')) {
     function setFlash(string $type, string $message): void
     {
@@ -18,6 +16,7 @@ if (!function_exists('setFlash')) {
     }
 }
 
+// tampilkan pesan lalu langsung hapus dari session
 if (!function_exists('renderFlash')) {
     function renderFlash(): void
     {

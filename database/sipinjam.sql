@@ -1,7 +1,4 @@
--- ==========================================================
--- SIPINJAM - Skema Database & Data Awal (Milestone 4)
--- Pilihan Proyek 1: Sistem Peminjaman Inventaris
--- ==========================================================
+-- skema database dan data awal aplikasi sipinjam
 
 CREATE DATABASE IF NOT EXISTS `sipinjam`
     CHARACTER SET utf8mb4
@@ -9,15 +6,13 @@ CREATE DATABASE IF NOT EXISTS `sipinjam`
 
 USE `sipinjam`;
 
--- Hapus tabel lama jika ada (urutan aman terhadap Foreign Key)
+-- hapus tabel lama dulu dengan urutan aman biar foreign key gak error
 DROP TABLE IF EXISTS `peminjaman`;
 DROP TABLE IF EXISTS `barang`;
 DROP TABLE IF EXISTS `kategori`;
 DROP TABLE IF EXISTS `users`;
 
--- ==========================================================
--- 1. Tabel users (Akun Admin & Petugas Inventaris)
--- ==========================================================
+-- tabel akun login admin dan petugas
 CREATE TABLE `users` (
     `id` INT AUTO_INCREMENT PRIMARY KEY,
     `username` VARCHAR(50) NOT NULL UNIQUE,
@@ -27,9 +22,7 @@ CREATE TABLE `users` (
     `created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 ) ENGINE=InnoDB;
 
--- ==========================================================
--- 2. Tabel kategori (Kategori Barang Inventaris)
--- ==========================================================
+-- tabel kategori barang
 CREATE TABLE `kategori` (
     `id` INT AUTO_INCREMENT PRIMARY KEY,
     `kode_kategori` VARCHAR(20) NOT NULL UNIQUE,
@@ -38,9 +31,7 @@ CREATE TABLE `kategori` (
     `created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 ) ENGINE=InnoDB;
 
--- ==========================================================
--- 3. Tabel barang (Data Inventaris Barang)
--- ==========================================================
+-- tabel daftar barang inventaris (terhubung ke kategori)
 CREATE TABLE `barang` (
     `id` INT AUTO_INCREMENT PRIMARY KEY,
     `kode_barang` VARCHAR(20) NOT NULL UNIQUE,
@@ -58,9 +49,7 @@ CREATE TABLE `barang` (
         ON DELETE RESTRICT
 ) ENGINE=InnoDB;
 
--- ==========================================================
--- 4. Tabel peminjaman (Transaksi Sirkulasi Peminjaman)
--- ==========================================================
+-- tabel transaksi peminjaman (terhubung ke barang dan users)
 CREATE TABLE `peminjaman` (
     `id` INT AUTO_INCREMENT PRIMARY KEY,
     `kode_pinjam` VARCHAR(30) NOT NULL UNIQUE,
@@ -85,12 +74,7 @@ CREATE TABLE `peminjaman` (
         ON DELETE RESTRICT
 ) ENGINE=InnoDB;
 
--- ==========================================================
--- DATA AWAL (SEED DATA)
--- Akun Demo:
---   admin   / admin123
---   petugas / petugas123
--- ==========================================================
+-- data awal buat testing (login demo: admin/admin123 dan petugas/petugas123)
 
 INSERT INTO `users` (`username`, `password`, `nama_lengkap`, `role`) VALUES
 ('admin',   '$2y$10$q6uMNmWQrSjDRv0DtE1YiOh0uSBCcAniyKHE0cu8iAa6Ix6WBabKu', 'Administrator Inventaris', 'admin'),

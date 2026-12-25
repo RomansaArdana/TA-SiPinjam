@@ -1,12 +1,10 @@
 <?php
-/**
- * SIPINJAM - Endpoint AJAX Daftar Peminjaman (Pagination, Filter Status, & Pencarian)
- * Bisa dipanggil langsung lewat jQuery $.ajax() maupun di-include saat halaman pertama dimuat.
- */
+// endpoint ajax untuk pagination, filter status, dan cari data peminjaman tanpa reload
 
 require_once __DIR__ . '/../../includes/auth.php';
 require_once __DIR__ . '/../../config/database.php';
 
+// ubah format tanggal mysql (yyyy-mm-dd) jadi lebih enak dibaca misal 5 nov 2026
 if (!function_exists('formatTanggalPendek')) {
     function formatTanggalPendek(string $tanggal): string
     {
@@ -33,9 +31,9 @@ if (!in_array($status, $statusValid, true)) {
 
 $cari    = trim($_GET['cari'] ?? '');
 $halaman = max(1, (int) ($_GET['page'] ?? 1));
-$batas   = 5; // 5 baris per halaman
+$batas   = 5; // tampilkan 5 data per halaman
 
-// Susun kondisi WHERE secara dinamis menggunakan prepared statement
+// susun filter where pakai prepared statement biar aman dari sql injection
 $kondisi = [];
 $tipe    = '';
 $params  = [];
@@ -59,7 +57,7 @@ if ($cari !== '') {
 
 $whereSql = count($kondisi) > 0 ? 'WHERE ' . implode(' AND ', $kondisi) : '';
 
-// 1. Hitung total data sesuai filter untuk pagination
+// hitung total data dulu buat tahu jumlah halaman pagination
 $sqlCount  = "SELECT COUNT(*) AS total
               FROM peminjaman p
               JOIN barang b ON p.barang_id = b.id
@@ -77,7 +75,7 @@ if ($halaman > $totalHalaman) {
 }
 $mulai = ($halaman - 1) * $batas;
 
-// 2. Ambil data halaman aktif dengan LIMIT dan OFFSET
+// ambil data sesuai halaman aktif pakai limit dan offset
 $sqlData  = "SELECT p.*, b.kode_barang, b.nama_barang
              FROM peminjaman p
              JOIN barang b ON p.barang_id = b.id

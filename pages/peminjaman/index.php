@@ -3,7 +3,7 @@ require_once __DIR__ . '/../../includes/auth.php';
 require_once __DIR__ . '/../../config/database.php';
 require_once __DIR__ . '/../../includes/flash.php';
 
-// Hitung ringkasan jumlah transaksi berdasarkan status dari database
+// hitung jumlah peminjaman per status buat 4 kartu ringkasan atas
 $ringkasan = [
     'total'        => 0,
     'dipinjam'     => 0,
@@ -84,7 +84,7 @@ include __DIR__ . '/../../includes/sidebar.php';
     </div>
 </div>
 
-<!-- Kontainer yang diperbarui otomatis oleh jQuery AJAX tanpa reload halaman -->
+<!-- wadah tabel yang nanti diganti otomatis lewat jquery ajax tanpa reload -->
 <div id="peminjaman-ajax-container">
     <?php include __DIR__ . '/ajax_peminjaman.php'; ?>
 </div>

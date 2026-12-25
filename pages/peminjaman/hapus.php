@@ -3,7 +3,7 @@ require_once __DIR__ . '/../../includes/auth.php';
 require_once __DIR__ . '/../../config/database.php';
 require_once __DIR__ . '/../../includes/flash.php';
 
-// Hapus data hanya diizinkan melalui method POST agar aman
+// hapus data wajib lewat post biar gak kepencet dari url
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     header('Location: index.php');
     exit;
@@ -16,10 +16,11 @@ if ($id <= 0) {
     exit;
 }
 
+// pakai transaksi biar balikin stok dan hapus data jalan barengan
 $conn->begin_transaction();
 
 try {
-    // Ambil data transaksi terlebih dahulu untuk mengecek status & stok
+    // cek dulu data transaksi yang mau dihapus
     $stmtCek = $conn->prepare('SELECT kode_pinjam, barang_id, jumlah, status FROM peminjaman WHERE id = ? LIMIT 1');
     $stmtCek->bind_param('i', $id);
     $stmtCek->execute();
@@ -32,7 +33,7 @@ try {
         exit;
     }
 
-    // Jika transaksi masih dipinjam/terlambat, kembalikan stok tersedia ke tabel barang
+    // kalau statusnya masih dipinjam/terlambat, stok barang dibalikin dulu
     if (in_array($transaksi['status'], ['dipinjam', 'terlambat'], true)) {
         $jumlah   = (int) $transaksi['jumlah'];
         $barangId = (int) $transaksi['barang_id'];
@@ -44,7 +45,7 @@ try {
         $stmtStok->execute();
     }
 
-    // Hapus baris transaksi peminjaman
+    // hapus transaksi dari tabel peminjaman
     $stmtHapus = $conn->prepare('DELETE FROM peminjaman WHERE id = ?');
     $stmtHapus->bind_param('i', $id);
     $stmtHapus->execute();

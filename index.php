@@ -1,8 +1,5 @@
 <?php
-/**
- * SIPINJAM - Entry Point
- * Redirect otomatis ke dashboard jika sudah login, atau ke halaman login jika belum.
- */
+// halaman awal: kalau sudah login ke dashboard, kalau belum ke login
 
 $skipAuthCheck = true;
 require_once __DIR__ . '/includes/auth.php';

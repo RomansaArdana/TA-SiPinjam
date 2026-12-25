@@ -1,8 +1,5 @@
 <?php
-/**
- * SIPINJAM - Template Koneksi Database (MySQLi)
- * Salin file ini menjadi config/database.php lalu sesuaikan kredensial lokal/hosting.
- */
+// contoh file koneksi database, salin jadi config/database.php di laptop masing-masing
 
 $dbHost = 'localhost';
 $dbUser = 'root';
@@ -10,6 +7,7 @@ $dbPass = '';
 $dbName = 'sipinjam';
 $dbPort = 3306;
 
+// buka koneksi mysqli ke database sipinjam
 $conn = new mysqli($dbHost, $dbUser, $dbPass, $dbName, $dbPort);
 
 if ($conn->connect_error) {

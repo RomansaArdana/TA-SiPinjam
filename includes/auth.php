@@ -1,16 +1,13 @@
 <?php
-/**
- * SIPINJAM - Auth Guard & Session Helper
- * Proteksi halaman internal dari akses tanpa login.
- *
- * Set $skipAuthCheck = true sebelum require_once jika hanya butuh helper
- * tanpa redirect otomatis (misalnya pada index.php atau login.php).
- */
+// penjaga login & helper session biar semua halaman internal aman
+// kalau mau pakai helper tanpa redirect otomatis, set $skipAuthCheck = true dulu
 
+// nyalakan session kalau belum aktif
 if (session_status() === PHP_SESSION_NONE) {
     session_start();
 }
 
+// cek apakah user sudah login
 if (!function_exists('isLoggedIn')) {
     function isLoggedIn(): bool
     {
@@ -18,6 +15,7 @@ if (!function_exists('isLoggedIn')) {
     }
 }
 
+// kalau belum login langsung lempar ke halaman login
 if (!function_exists('requireLogin')) {
     function requireLogin(string $loginUrl = '/TA-SiPinjam/pages/auth/login.php?pesan=belum_login'): void
     {
@@ -28,6 +26,7 @@ if (!function_exists('requireLogin')) {
     }
 }
 
+// ambil data user yang lagi login dari session
 if (!function_exists('currentUser')) {
     function currentUser(): ?array
     {
@@ -44,6 +43,7 @@ if (!function_exists('currentUser')) {
     }
 }
 
+// otomatis cek login tiap file ini di-require
 if (empty($skipAuthCheck)) {
     requireLogin();
 }

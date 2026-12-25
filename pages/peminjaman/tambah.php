@@ -3,17 +3,13 @@ require_once __DIR__ . '/../../includes/auth.php';
 require_once __DIR__ . '/../../config/database.php';
 require_once __DIR__ . '/../../includes/flash.php';
 
-/**
- * Mengecek apakah status peminjaman sedang mengurangi stok tersedia.
- */
+// cek status apakah lagi ngurangin stok barang
 function statusMemakaiStok(string $status): bool
 {
     return in_array($status, ['dipinjam', 'terlambat'], true);
 }
 
-/**
- * Membuat kode peminjaman unik otomatis, contoh: PMJ-2026-013.
- */
+// bikin kode pinjam otomatis misal pmj-2026-013 biar gak kembar
 function buatKodePinjam(mysqli $conn): string
 {
     $tahun = date('Y');
@@ -40,7 +36,7 @@ $daftarStatus = [
     'dibatalkan'   => 'Dibatalkan',
 ];
 
-// Ambil daftar barang dari database untuk dropdown
+// ambil semua barang dari db buat isi dropdown
 $daftarBarang = [];
 $queryBarang  = $conn->query('SELECT id, kode_barang, nama_barang, stok_total, stok_tersedia FROM barang ORDER BY nama_barang ASC');
 if ($queryBarang) {
@@ -49,7 +45,7 @@ if ($queryBarang) {
     }
 }
 
-// Cek apakah halaman dibuka dalam Mode Edit (?edit=ID)
+// cek kalau ada ?edit=id berarti form ini lagi mode edit
 $idEdit   = (int) ($_GET['edit'] ?? $_POST['id_edit'] ?? 0);
 $dataLama = null;
 
@@ -69,7 +65,7 @@ if ($idEdit > 0) {
 $isEdit = $dataLama !== null;
 $errors = [];
 
-// Nilai awal isian form (dari database jika mode edit, atau kosong jika mode tambah)
+// isi default form (ambil dari db kalau edit, kosong kalau tambah)
 $formData = [
     'nama_peminjam'   => $dataLama['nama_peminjam'] ?? '',
     'identitas'       => $dataLama['identitas'] ?? '',
@@ -82,7 +78,7 @@ $formData = [
     'keperluan'       => $dataLama['keperluan'] ?? '',
 ];
 
-// Proses simpan saat form dikirim (POST)
+// proses simpan atau update pas tombol submit diklik
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $formData['nama_peminjam']   = trim($_POST['nama_peminjam'] ?? '');
     $formData['identitas']       = trim($_POST['identitas'] ?? '');
@@ -97,7 +93,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $barangId = (int) $formData['barang_id'];
     $jumlah   = (int) $formData['jumlah'];
 
-    // 1. Validasi sisi server (PHP)
+    // validasi ulang di server php biar aman walaupun js dimatikan
     if ($formData['nama_peminjam'] === '') {
         $errors[] = 'Nama peminjam wajib diisi.';
     }
@@ -122,7 +118,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $errors[] = 'Status peminjaman tidak valid.';
     }
 
-    // 2. Cek ketersediaan barang dan stok di database
+    // cek stok barang di db biar jumlah pinjam gak melebihi stok tersedia
     if (empty($errors)) {
         $stmtCek = $conn->prepare('SELECT id, nama_barang, stok_total, stok_tersedia FROM barang WHERE id = ? LIMIT 1');
         $stmtCek->bind_param('i', $barangId);
@@ -134,7 +130,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         } elseif (statusMemakaiStok($formData['status'])) {
             $stokTersedia = (int) $barangDipilih['stok_tersedia'];
 
-            // Pada mode edit dengan barang yang sama & status lama memakai stok, tambahkan kembali stok lama untuk dihitung
+            // kalau lagi edit barang yang sama, hitung balik stok lama dulu
             if ($isEdit && (int) $dataLama['barang_id'] === $barangId && statusMemakaiStok($dataLama['status'])) {
                 $stokTersedia += (int) $dataLama['jumlah'];
             }
@@ -145,13 +141,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
     }
 
-    // 3. Simpan ke database dengan transaksi agar stok barang selalu sinkron
+    // simpan ke db pakai transaksi biar update stok & data peminjaman selalu sinkron
     if (empty($errors)) {
         $conn->begin_transaction();
 
         try {
             if ($isEdit) {
-                // Kembalikan stok lama terlebih dahulu jika data lama sedang memakai stok
+                // balikin stok lama dulu kalau transaksi lama lagi pinjam
                 if (statusMemakaiStok($dataLama['status'])) {
                     $jumlahLama = (int) $dataLama['jumlah'];
                     $barangLama = (int) $dataLama['barang_id'];
@@ -162,7 +158,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     $stmtKembali->execute();
                 }
 
-                // Kurangi stok baru jika status terbaru memakai stok
+                // potong stok baru kalau status terbarunya masih dipinjam/terlambat
                 if (statusMemakaiStok($formData['status'])) {
                     $stmtKurang = $conn->prepare(
                         'UPDATE barang SET stok_tersedia = stok_tersedia - ? WHERE id = ? AND stok_tersedia >= ?'
@@ -174,7 +170,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     }
                 }
 
-                // Perbarui data transaksi peminjaman
+                // update data peminjaman di db
                 $stmtUpdate = $conn->prepare(
                     'UPDATE peminjaman
                      SET barang_id = ?, nama_peminjam = ?, identitas = ?, no_telp = ?,
@@ -201,7 +197,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 header('Location: index.php');
                 exit;
             } else {
-                // Mode Tambah: kurangi stok jika status langsung dipinjam/terlambat
+                // mode tambah: kurangi stok kalau status langsung dipinjam/terlambat
                 if (statusMemakaiStok($formData['status'])) {
                     $stmtKurang = $conn->prepare(
                         'UPDATE barang SET stok_tersedia = stok_tersedia - ? WHERE id = ? AND stok_tersedia >= ?'
