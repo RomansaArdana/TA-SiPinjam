@@ -1,4 +1,6 @@
 <?php
+require_once __DIR__ . '/../../includes/auth.php';
+
 // Data contoh barang untuk mode edit statis (Milestone 2). Pengambilan data dari database dikerjakan di Milestone 5.
 $daftarContohBarang = [
     'BRG001' => [
