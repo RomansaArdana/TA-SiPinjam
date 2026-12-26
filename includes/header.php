@@ -8,8 +8,17 @@
  *   $activeMenu   - nama menu yang aktif (contoh: 'dashboard', 'barang')
  */
 
+// Proteksi halaman & pastikan session sudah aktif
+require_once __DIR__ . '/auth.php';
+
 $pageTitle  = $pageTitle  ?? 'SiPinjam';
 $activeMenu = $activeMenu ?? '';
+
+// Ambil identitas user yang sedang login menggunakan helper dari auth.php
+$user        = currentUser();
+$namaUser    = $user['nama_lengkap'] ?? $user['username'] ?? 'User';
+$roleUser    = ucfirst($user['role'] ?? 'Pengguna');
+$inisialUser = strtoupper(substr($namaUser, 0, 1));
 ?>
 <!DOCTYPE html>
 <html lang="id">
@@ -30,6 +39,15 @@ $activeMenu = $activeMenu ?? '';
         <li>
             <div class="jam">
                 <span id="currentDateTime">Memuat waktu...</span>
+            </div>
+        </li>
+        <li>
+            <div class="navbar-user" title="Login sebagai <?= htmlspecialchars($namaUser) ?> (<?= htmlspecialchars($roleUser) ?>)">
+                <div class="navbar-avatar"><?= htmlspecialchars($inisialUser) ?></div>
+                <div class="navbar-user-info">
+                    <span class="navbar-user-name"><?= htmlspecialchars($namaUser) ?></span>
+                    <span class="navbar-user-role"><?= htmlspecialchars($roleUser) ?></span>
+                </div>
             </div>
         </li>
     </ul>
