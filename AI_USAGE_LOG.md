@@ -74,7 +74,16 @@ Dokumentasi ini mencatat penggunaan AI sebagai asisten belajar (copilot) dalam p
 - **Penyesuaian mahasiswa** : Menyesuaikan nama variabel session (`user_id`, `username`, `nama_lengkap`, `role`) dengan kesepakatan tim, membersihkan karakter UTF-8 BOM di `index.php` agar tidak memicu error `Headers already sent`, dan merapikan komentar kode.
 - **Pengujian** : Membuka `index.php`, `pages/peminjaman/index.php`, `pages/peminjaman/tambah.php`, dan `pages/barang/tambah.php` tanpa login; semuanya mengarahkan ke halaman login (`302` dengan body kosong). Setelah session admin diaktifkan, seluruh halaman tampil normal tanpa error.
 
-*(Catatan: Log proses login/logout PHP oleh Aldeo dan proteksi halaman master data oleh Abymael ditambahkan setelah branch mereka di-merge.)*
+*(Catatan: Log proses login/logout PHP oleh Aldeo ditambahkan setelah branch-nya dilengkapi.)*
+
+### Log 6b: Proteksi Halaman Master Data & Perapian Dashboard (Abymael)
+- **Tanggal** : 29 Desember 2026
+- **Tujuan** : Memastikan penempatan proteksi session pada halaman Dashboard sudah benar dan melengkapi sisa detail tampilan Milestone 3 (M3-05 dan M3-06).
+- **Prompt** : *"Cek pengerjaan pages dashboard saya untuk Milestone 3 apakah sudah sesuai dengan pembagian tugas."*
+- **Bagian yang dibantu** : Review penempatan `require_once` `includes/auth.php`, saran penambahan sapaan user dengan `htmlspecialchars()`, serta referensi warna CSS `.alert-warning`.
+- **Penjelasan mahasiswa** : Saya memasang `require_once __DIR__ . '/../../includes/auth.php';` di baris paling atas setelah `<?php` pada `pages/dashboard/index.php`, `pages/barang/index.php`, dan `pages/kategori/index.php` agar tidak terjadi error *Headers already sent* saat redirect ke halaman login. Untuk sapaan user di Dashboard, nama diambil dari `$_SESSION['nama_lengkap']` lalu di-escape dengan `htmlspecialchars()`.
+- **Penyesuaian mahasiswa** : Saya mengganti data dummy lama di tabel *Peminjaman Terbaru* dengan data inventaris kampus yang rapi (`Budi Santoso`, `Rina Amelia`, `Dimas Pratama`, `Ahmad Fauzi`), menyesuaikan kalimat sapaan dengan deskripsi Dashboard, serta menambahkan `.alert-warning` di `assets/css/style.css` agar seragam dengan `.alert-success` dan `.navbar-user`.
+- **Hasil pengujian** : Diuji langsung di `http://localhost/TA-SiPinjam/` (XAMPP Apache aktif): login berhasil, sapaan user tampil sesuai akun session, data tabel rapi, dan halaman internal otomatis mengarahkan ke login jika belum login.
 
 ---
 

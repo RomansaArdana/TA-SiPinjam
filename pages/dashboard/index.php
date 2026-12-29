@@ -1,4 +1,6 @@
 <?php
+require_once __DIR__ . '/../../includes/auth.php';
+
 $pageTitle  = 'Dashboard';
 $activeMenu = 'dashboard';
 
@@ -10,16 +12,11 @@ include __DIR__ . '/../../includes/sidebar.php';
 <div class="page-header">
     <div>
         <h1 class="page-title">Dashboard</h1>
-        <p class="text-muted">Ringkasan aktivitas inventaris dan peminjaman barang saat ini.</p>
+        <p class="text-muted">Selamat datang, <?= htmlspecialchars($_SESSION['nama_lengkap'] ?? 'Admin') ?>. Ringkasan aktivitas inventaris dan peminjaman barang saat ini.</p>
     </div>
-    
 </div>
 
-<!-- ========================================================
-     KARTU METRIK DASHBOARD (3 KOLOM x 2 BARIS SESUAI WIREFRAME)
-     Baris 1: Total Barang, Barang Tersedia, Sedang Dipinjam
-     Baris 2: Total Peminjaman, Barang Baik, Barang Rusak
-======================================================== -->
+<!-- KARTU METRIK DASHBOARD -->
 <div class="stats-grid">
     <div class="stat-card stat-navy">
         <div class="stat-title">Total Barang</div>
@@ -58,11 +55,13 @@ include __DIR__ . '/../../includes/sidebar.php';
     </div>
 </div>
 
-
+<!-- TABEL PEMINJAMAN TERBARU -->
 <div class="card">
     <div class="d-flex justify-between align-center mb-3">
         <h2 class="card-title" style="margin-bottom: 0;">Peminjaman Terbaru</h2>
-        <a href="/TA-SiPinjam/pages/peminjaman/index.php" class="btn btn-sm btn-secondary">
+
+        <a href="/TA-SiPinjam/pages/peminjaman/index.php"
+           class="btn btn-sm btn-secondary">
             Lihat Semua Transaksi &rarr;
         </a>
     </div>
@@ -77,30 +76,42 @@ include __DIR__ . '/../../includes/sidebar.php';
                     <th>Status</th>
                 </tr>
             </thead>
+
             <tbody>
                 <tr>
-                    <td><strong>Slamet met</strong></td>
-                    <td>Kelas dekk</td>
-                    <td>21/12/2077</td>
-                    <td><span class="badge badge-warning">Dipinjam</span></td>
+                    <td><strong>Budi Santoso</strong></td>
+                    <td>Proyektor Epson</td>
+                    <td>10/11/2026</td>
+                    <td>
+                        <span class="badge badge-warning">Dipinjam</span>
+                    </td>
                 </tr>
+
                 <tr>
-                    <td><strong>Rina A.</strong></td>
-                    <td>Laptop</td>
-                    <td>19/01/2067</td>
-                    <td><span class="badge badge-danger">Terlambat</span></td>
+                    <td><strong>Rina Amelia</strong></td>
+                    <td>Laptop ASUS</td>
+                    <td>05/11/2026</td>
+                    <td>
+                        <span class="badge badge-danger">Terlambat</span>
+                    </td>
                 </tr>
+
                 <tr>
-                    <td><strong>PrabroTreduy</strong></td>
-                    <td>Spiker</td>
-                    <td>19/08/1945</td>
-                    <td><span class="badge badge-warning">Dipinjam</span></td>
+                    <td><strong>Dimas Pratama</strong></td>
+                    <td>Speaker Portable</td>
+                    <td>08/11/2026</td>
+                    <td>
+                        <span class="badge badge-warning">Dipinjam</span>
+                    </td>
                 </tr>
+
                 <tr>
-                    <td><strong>Ahmad F.</strong></td>
+                    <td><strong>Ahmad Fauzi</strong></td>
                     <td>Kamera DSLR</td>
                     <td>02/11/2026</td>
-                    <td><span class="badge badge-success">Kembali</span></td>
+                    <td>
+                        <span class="badge badge-success">Kembali</span>
+                    </td>
                 </tr>
             </tbody>
         </table>
