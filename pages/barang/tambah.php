@@ -181,6 +181,7 @@ include __DIR__ . '/../../includes/header.php';
 include __DIR__ . '/../../includes/sidebar.php';
 ?>
 <link rel="stylesheet" href="../../assets/css/form.css">
+<link rel="stylesheet" href="../../assets/css/peminjaman.css">
 <script src="../../assets/js/validation.js" defer></script>
 
 <a class="back-link" href="index.php">Kembali ke daftar barang</a>
