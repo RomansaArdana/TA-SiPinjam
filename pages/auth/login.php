@@ -7,38 +7,13 @@
 // Aktifkan helper session dari auth.php tanpa redirect otomatis
 $skipAuthCheck = true;
 require_once __DIR__ . '/../../includes/auth.php';
+require_once __DIR__ . '/../../config/database.php';
 
 // Jika user sudah login, langsung arahkan ke Dashboard
 if (isLoggedIn()) {
     header('Location: /TA-SiPinjam/pages/dashboard/index.php');
     exit;
 }
-
-// Data akun sementara (nanti di Milestone 4 diganti query ke database MySQL)
-// Hash password dibuat menggunakan password_hash('password', PASSWORD_DEFAULT)
-$akunList = [
-    [
-        'id'       => 1,
-        'username' => 'admin',
-        'password' => '$2y$12$VKzdRT0HuZIYYFNJ2kEDVukU6TaQtLoyqYFQ/MdxClTKQ9HSKbEZ6', // admin123
-        'nama'     => 'Administrator',
-        'role'     => 'Admin',
-    ],
-    [
-        'id'       => 2,
-        'username' => 'petugas',
-        'password' => '$2y$12$Wnl7aKa73Th5ClDXMVVvceu4xchHNh7VJ3ltNlvxAf46Zai8NKVy2', // petugas123
-        'nama'     => 'Petugas Inventaris',
-        'role'     => 'Petugas',
-    ],
-    [
-        'id'       => 3,
-        'username' => 'aldeo',
-        'password' => '$2a$12$juDCLqqfn3Zoeisvc8a.LeOdY89CkYSXAdqFtV5Ih2jhfedQn/jhe', // wongsangar123
-        'nama'     => 'Aldeo Anjay',
-        'role'     => 'CEO',
-    ]
-];
 
 $error       = '';
 $success     = '';
@@ -63,24 +38,28 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if ($username === '' || $password === '') {
         $error = 'Username dan password wajib diisi.';
     } else {
-        // 2. Cari akun berdasarkan username
+        // 2. Cari akun di tabel users menggunakan prepared statement (aman dari SQL Injection)
         $userDitemukan = null;
-        foreach ($akunList as $akun) {
-            if ($akun['username'] === $username) {
-                $userDitemukan = $akun;
-                break;
-            }
+        $stmt = $conn->prepare(
+            'SELECT id, username, password, nama_lengkap, role FROM users WHERE username = ? LIMIT 1'
+        );
+        if ($stmt) {
+            $stmt->bind_param('s', $username);
+            $stmt->execute();
+            $result = $stmt->get_result();
+            $userDitemukan = $result ? $result->fetch_assoc() : null;
+            $stmt->close();
         }
 
-        // 3. Validasi kecocokan akun dan password
+        // 3. Validasi kecocokan akun dan password (hash bcrypt dari database)
         if ($userDitemukan !== null && password_verify($password, $userDitemukan['password'])) {
             // Regenerasi ID session untuk mencegah session fixation
             session_regenerate_id(true);
 
-            // 4. Simpan identitas user ke dalam $_SESSION (sesuai helper di includes/auth.php)
-            $_SESSION['user_id']      = $userDitemukan['id'];
+            // 4. Simpan identitas user ke dalam $_SESSION (sesuai kontrak includes/auth.php)
+            $_SESSION['user_id']      = (int) $userDitemukan['id'];
             $_SESSION['username']     = $userDitemukan['username'];
-            $_SESSION['nama_lengkap'] = $userDitemukan['nama'];
+            $_SESSION['nama_lengkap'] = $userDitemukan['nama_lengkap'];
             $_SESSION['role']         = $userDitemukan['role'];
             $_SESSION['login_time']   = date('Y-m-d H:i:s');
 
