@@ -1,62 +1,40 @@
 <?php
 require_once __DIR__ . '/../../includes/auth.php';
+require_once __DIR__ . '/../../config/database.php';
 
 $pageTitle  = 'Daftar Barang';
 $activeMenu = 'barang';
 
-// Data contoh barang inventaris (Milestone 2). Data dari database dikerjakan di Milestone 4.
-$barang = [
-    [
-        'kode'     => 'BRG001',
-        'nama'     => 'Laptop ASUS',
-        'kategori' => 'Elektronik',
-        'kondisi'  => 'Baik',
-        'lokasi'   => 'Laboratorium 1',
-        'status'   => 'Tersedia',
-    ],
-    [
-        'kode'     => 'BRG002',
-        'nama'     => 'Proyektor Epson',
-        'kategori' => 'Elektronik',
-        'kondisi'  => 'Baik',
-        'lokasi'   => 'Laboratorium 2',
-        'status'   => 'Dipinjam',
-    ],
-    [
-        'kode'     => 'BRG003',
-        'nama'     => 'Kabel HDMI',
-        'kategori' => 'Peralatan',
-        'kondisi'  => 'Baik',
-        'lokasi'   => 'Gudang',
-        'status'   => 'Tersedia',
-    ],
-    [
-        'kode'     => 'BRG004',
-        'nama'     => 'Keyboard Logitech',
-        'kategori' => 'Aksesoris',
-        'kondisi'  => 'Rusak',
-        'lokasi'   => 'Laboratorium 1',
-        'status'   => 'Tidak Tersedia',
-    ],
-    [
-        'kode'     => 'BRG005',
-        'nama'     => 'Mouse Wireless',
-        'kategori' => 'Aksesoris',
-        'kondisi'  => 'Baik',
-        'lokasi'   => 'Laboratorium 3',
-        'status'   => 'Tersedia',
-    ],
-];
-
 $cari = trim($_GET['cari'] ?? '');
 
-$dataBarang = array_filter($barang, function ($item) use ($cari) {
-    if ($cari === '') {
-        return true;
-    }
-    return stripos($item['nama'], $cari) !== false ||
-           stripos($item['kode'], $cari) !== false;
-});
+// Total seluruh barang di database
+$totalResult = $conn->query('SELECT COUNT(*) AS total FROM barang');
+$totalBarang = $totalResult ? (int) $totalResult->fetch_assoc()['total'] : 0;
+
+// Ambil data barang + nama kategori (pakai prepared statement saat mencari)
+$sql = 'SELECT b.*, k.nama_kategori
+        FROM barang b
+        LEFT JOIN kategori k ON b.kategori_id = k.id';
+
+if ($cari !== '') {
+    $sql .= ' WHERE b.nama_barang LIKE ? OR b.kode_barang LIKE ?';
+}
+
+$sql .= ' ORDER BY b.id DESC';
+
+$stmt = $conn->prepare($sql);
+if ($cari !== '') {
+    $like = '%' . $cari . '%';
+    $stmt->bind_param('ss', $like, $like);
+}
+$stmt->execute();
+$result = $stmt->get_result();
+
+$dataBarang = [];
+while ($row = $result->fetch_assoc()) {
+    $dataBarang[] = $row;
+}
+$stmt->close();
 
 include __DIR__ . '/../../includes/header.php';
 include __DIR__ . '/../../includes/sidebar.php';
@@ -91,7 +69,7 @@ include __DIR__ . '/../../includes/sidebar.php';
         <?php endif; ?>
     </form>
     <p class="result-count">
-        Menampilkan <?= count($dataBarang) ?> dari <?= count($barang) ?> barang
+        Menampilkan <?= count($dataBarang) ?> dari <?= $totalBarang ?> barang
     </p>
 </div>
 
@@ -103,6 +81,7 @@ include __DIR__ . '/../../includes/sidebar.php';
                 <th scope="col">Kode Barang</th>
                 <th scope="col">Nama Barang</th>
                 <th scope="col">Kategori</th>
+                <th scope="col">Stok</th>
                 <th scope="col">Kondisi</th>
                 <th scope="col">Lokasi</th>
                 <th scope="col">Status</th>
@@ -114,14 +93,22 @@ include __DIR__ . '/../../includes/sidebar.php';
                 <?php $no = 1; ?>
                 <?php foreach ($dataBarang as $item): ?>
                     <?php
-                    $kelasStatus = 'badge-' . strtolower(str_replace(' ', '-', $item['status']));
+                    if ($item['kondisi'] === 'Rusak Berat') {
+                        $status = 'Tidak Tersedia';
+                    } elseif ((int) $item['stok_tersedia'] > 0) {
+                        $status = 'Tersedia';
+                    } else {
+                        $status = 'Dipinjam';
+                    }
+                    $kelasStatus  = 'badge-' . strtolower(str_replace(' ', '-', $status));
                     $kelasKondisi = $item['kondisi'] === 'Baik' ? 'kondisi-baik' : 'kondisi-rusak';
                     ?>
                     <tr>
                         <td><?= $no++ ?></td>
-                        <td><strong><?= htmlspecialchars($item['kode']) ?></strong></td>
-                        <td><?= htmlspecialchars($item['nama']) ?></td>
-                        <td><?= htmlspecialchars($item['kategori']) ?></td>
+                        <td><strong><?= htmlspecialchars($item['kode_barang']) ?></strong></td>
+                        <td><?= htmlspecialchars($item['nama_barang']) ?></td>
+                        <td><?= htmlspecialchars($item['nama_kategori'] ?? '-') ?></td>
+                        <td><?= (int) $item['stok_tersedia'] ?> / <?= (int) $item['stok_total'] ?></td>
                         <td>
                             <span class="<?= $kelasKondisi ?>">
                                 <?= htmlspecialchars($item['kondisi']) ?>
@@ -130,20 +117,24 @@ include __DIR__ . '/../../includes/sidebar.php';
                         <td><?= htmlspecialchars($item['lokasi']) ?></td>
                         <td>
                             <span class="badge <?= htmlspecialchars($kelasStatus) ?>">
-                                <?= htmlspecialchars($item['status']) ?>
+                                <?= htmlspecialchars($status) ?>
                             </span>
                         </td>
                         <td class="aksi">
-                            <a href="tambah.php?edit=<?= urlencode($item['kode']) ?>" class="btn btn-small btn-secondary">Edit</a>
+                            <a href="tambah.php?edit=<?= (int) $item['id'] ?>" class="btn btn-small btn-secondary">Edit</a>
                             <button type="button" class="btn btn-small btn-secondary" disabled>Hapus</button>
                         </td>
                     </tr>
                 <?php endforeach; ?>
             <?php else: ?>
                 <tr>
-                    <td colspan="8">
-                        Data barang dengan kata kunci "<?= htmlspecialchars($cari) ?>" tidak ditemukan.
-                        Klik Reset untuk menampilkan semua barang.
+                    <td colspan="9">
+                        <?php if ($cari !== ''): ?>
+                            Data barang dengan kata kunci "<?= htmlspecialchars($cari) ?>" tidak ditemukan.
+                            Klik Reset untuk menampilkan semua barang.
+                        <?php else: ?>
+                            Belum ada data barang di database.
+                        <?php endif; ?>
                     </td>
                 </tr>
             <?php endif; ?>

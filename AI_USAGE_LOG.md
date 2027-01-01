@@ -98,7 +98,16 @@ Dokumentasi ini mencatat penggunaan AI sebagai asisten belajar (copilot) dalam p
 - **Penyesuaian mahasiswa** : Membuat hash password akun demo (`admin123` dan `petugas123`) menggunakan `password_hash()` PHP, menyamakan jumlah `stok_tersedia` ke-12 barang dengan 12 data peminjaman awal, menyimpan kredensial lokal di `config/database.php` (masuk `.gitignore`), dan menghentikan service `MySQL80` agar port `3306` bisa dipakai MySQL XAMPP.
 - **Pengujian** : Mengimport `database/sipinjam.sql` di phpMyAdmin berhasil tanpa error (`users` 2 baris, `kategori` 5 baris, `barang` 12 baris, `peminjaman` 12 baris), dan halaman `pages/peminjaman/index.php` berhasil menampilkan data nyata dari MySQL.
 
-*(Catatan: Log migrasi login & dashboard SQL oleh Aldeo serta Read data barang & kategori oleh Abymael ditambahkan setelah branch mereka di-merge.)*
+### Log 7b: Query Agregat Kategori (`LEFT JOIN` + `GROUP BY` + `COUNT`) (Abymael)
+- **Tanggal** : 1 Januari 2027
+- **Tujuan** : Memahami cara menghitung jumlah barang per kategori langsung dari database MySQL sekaligus tetap bisa difilter menggunakan pencarian yang aman.
+- **Prompt** : *"Bagaimana menyusun query `LEFT JOIN` dengan `GROUP BY` dan `COUNT` di PHP MySQLi agar kategori tanpa barang tetap tampil, serta posisi `WHERE` untuk pencarian prepared statement?"*
+- **Bagian yang dibantu** : Struktur query agregat `SELECT k.*, COUNT(b.id) AS jumlah_barang ... LEFT JOIN ... GROUP BY k.id` dan penempatan klausa `WHERE ... LIKE ?` sebelum `GROUP BY` pada `pages/kategori/index.php`.
+- **Penjelasan mahasiswa** : Query memakai `LEFT JOIN` (bukan `INNER JOIN`) supaya kategori yang belum memiliki barang tetap muncul dengan nilai `0`. Fungsi `COUNT(b.id)` menghitung jumlah baris barang di tiap grup `k.id` (bukan `COUNT(*)` agar kategori kosong tidak terhitung `1`). Filter pencarian `WHERE` diletakkan sebelum `GROUP BY` dengan prepared statement (`bind_param('ss', $like, $like)`) agar aman dari SQL Injection.
+- **Penyesuaian mahasiswa** : Saya memisahkan query total ringkasan (`COUNT(*)` tabel `kategori` dan `barang`) agar angka di kartu ringkasan tidak berubah saat sedang mencari kata kunci, serta menyesuaikan tampilan kolom `deskripsi` agar menampilkan `-` jika kosong.
+- **Hasil pengujian** : Database `sipinjam.sql` berhasil di-import di phpMyAdmin XAMPP (setelah menghentikan service `MySQL80` di port `3306`), dan halaman `pages/kategori/index.php` menampilkan **5 kategori** dan **12 barang terdata** dengan jumlah barang yang akurat per kategori.
+
+*(Catatan: Log migrasi login & dashboard SQL oleh Aldeo ditambahkan setelah branch-nya dilengkapi.)*
 
 ---
 
