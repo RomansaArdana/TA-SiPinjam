@@ -1,55 +1,43 @@
 <?php
 require_once __DIR__ . '/../../includes/auth.php';
+require_once __DIR__ . '/../../config/database.php';
 
 $pageTitle  = 'Data Kategori';
 $activeMenu = 'kategori';
 
-// Data contoh kategori (Milestone 2). Data dari database dikerjakan di Milestone 4.
-$kategori = [
-    [
-        'id'        => 'KTG001',
-        'nama'      => 'Elektronik',
-        'deskripsi' => 'Peralatan elektronik untuk kegiatan dan pembelajaran',
-        'jumlah'    => 2,
-    ],
-    [
-        'id'        => 'KTG002',
-        'nama'      => 'Peralatan',
-        'deskripsi' => 'Peralatan pendukung kegiatan sehari-hari',
-        'jumlah'    => 1,
-    ],
-    [
-        'id'        => 'KTG003',
-        'nama'      => 'Aksesoris',
-        'deskripsi' => 'Perlengkapan tambahan komputer dan perangkat lainnya',
-        'jumlah'    => 2,
-    ],
-    [
-        'id'        => 'KTG004',
-        'nama'      => 'Furniture',
-        'deskripsi' => 'Perabotan dan perlengkapan ruangan',
-        'jumlah'    => 0,
-    ],
-    [
-        'id'        => 'KTG005',
-        'nama'      => 'Perlengkapan Kegiatan',
-        'deskripsi' => 'Barang untuk mendukung kegiatan organisasi',
-        'jumlah'    => 0,
-    ],
-];
-
 $cari = trim($_GET['cari'] ?? '');
 
-$dataKategori = array_filter($kategori, function ($item) use ($cari) {
-    if ($cari === '') {
-        return true;
-    }
-    return stripos($item['nama'], $cari) !== false ||
-           stripos($item['id'], $cari) !== false;
-});
+// Ringkasan total kategori & total barang dari database (tidak terpengaruh filter pencarian)
+$totalKatResult = $conn->query('SELECT COUNT(*) AS total FROM kategori');
+$totalKategori  = $totalKatResult ? (int) $totalKatResult->fetch_assoc()['total'] : 0;
 
-$totalKategori = count($kategori);
-$totalBarang   = array_sum(array_column($kategori, 'jumlah'));
+$totalBrgResult = $conn->query('SELECT COUNT(*) AS total FROM barang');
+$totalBarang    = $totalBrgResult ? (int) $totalBrgResult->fetch_assoc()['total'] : 0;
+
+// Ambil data kategori beserta jumlah barang pada tiap kategori
+$sql = 'SELECT k.*, COUNT(b.id) AS jumlah_barang
+        FROM kategori k
+        LEFT JOIN barang b ON b.kategori_id = k.id';
+
+if ($cari !== '') {
+    $sql .= ' WHERE k.nama_kategori LIKE ? OR k.kode_kategori LIKE ?';
+}
+
+$sql .= ' GROUP BY k.id ORDER BY k.kode_kategori ASC';
+
+$stmt = $conn->prepare($sql);
+if ($cari !== '') {
+    $like = '%' . $cari . '%';
+    $stmt->bind_param('ss', $like, $like);
+}
+$stmt->execute();
+$result = $stmt->get_result();
+
+$dataKategori = [];
+while ($row = $result->fetch_assoc()) {
+    $dataKategori[] = $row;
+}
+$stmt->close();
 
 include __DIR__ . '/../../includes/header.php';
 include __DIR__ . '/../../includes/sidebar.php';
@@ -67,11 +55,11 @@ include __DIR__ . '/../../includes/sidebar.php';
 
 <div class="summary-row">
     <div class="summary-box">
-        <p>Total Kategori (Contoh)</p>
+        <p>Total Kategori</p>
         <strong><?= $totalKategori ?></strong>
     </div>
     <div class="summary-box">
-        <p>Total Barang Terdata (Contoh)</p>
+        <p>Total Barang Terdata</p>
         <strong><?= $totalBarang ?></strong>
     </div>
 </div>
@@ -114,12 +102,12 @@ include __DIR__ . '/../../includes/sidebar.php';
                 <?php foreach ($dataKategori as $item): ?>
                     <tr>
                         <td><?= $no++ ?></td>
-                        <td><strong><?= htmlspecialchars($item['id']) ?></strong></td>
-                        <td><?= htmlspecialchars($item['nama']) ?></td>
-                        <td><?= htmlspecialchars($item['deskripsi']) ?></td>
+                        <td><strong><?= htmlspecialchars($item['kode_kategori']) ?></strong></td>
+                        <td><?= htmlspecialchars($item['nama_kategori']) ?></td>
+                        <td><?= htmlspecialchars($item['deskripsi'] ?: '-') ?></td>
                         <td>
                             <span class="badge badge-dipinjam">
-                                <?= (int) $item['jumlah'] ?> Barang
+                                <?= (int) $item['jumlah_barang'] ?> Barang
                             </span>
                         </td>
                         <td class="aksi">
@@ -131,8 +119,12 @@ include __DIR__ . '/../../includes/sidebar.php';
             <?php else: ?>
                 <tr>
                     <td colspan="6">
-                        Kategori dengan kata kunci "<?= htmlspecialchars($cari) ?>" tidak ditemukan.
-                        Klik Reset untuk menampilkan semua kategori.
+                        <?php if ($cari !== ''): ?>
+                            Kategori dengan kata kunci "<?= htmlspecialchars($cari) ?>" tidak ditemukan.
+                            Klik Reset untuk menampilkan semua kategori.
+                        <?php else: ?>
+                            Belum ada data kategori di database.
+                        <?php endif; ?>
                     </td>
                 </tr>
             <?php endif; ?>
