@@ -1,5 +1,6 @@
-/* Validasi ringan di browser untuk form yang memakai atribut data-validate.
-   Ini hanya pengalaman pengguna. Validasi wajib di server (PHP) dikerjakan di Milestone 5. */
+/* Validasi di browser untuk form yang memakai atribut data-validate.
+   Jika semua kolom valid, form akan dikirim (POST) ke server PHP
+   kecuali form memiliki atribut data-demo-only="true". */
 
 (function () {
     'use strict';
@@ -25,6 +26,20 @@
 
         if (el.value.trim() === '') {
             return el.required ? pesanKosong(el) : '';
+        }
+
+        if (el.type === 'number') {
+            var angka = Number(el.value);
+            var namaField = el.dataset.nama || el.name;
+            if (isNaN(angka)) {
+                return namaField + ' harus berupa angka.';
+            }
+            if (el.min !== '' && angka < Number(el.min)) {
+                return namaField + ' minimal ' + el.min + '.';
+            }
+            if (el.max !== '' && angka > Number(el.max)) {
+                return namaField + ' maksimal ' + el.max + '.';
+            }
         }
 
         return cekUrutanTanggal(form, el);
@@ -91,6 +106,10 @@
             if (salah.length === 0) {
                 if (ringkasan) {
                     ringkasan.hidden = true;
+                }
+                // Tahan submit hanya jika form secara eksplisit ditandai demo-only
+                if (form.dataset.demoOnly === 'true') {
+                    event.preventDefault();
                 }
                 return;
             }

@@ -1,6 +1,7 @@
 <?php
 require_once __DIR__ . '/../../includes/auth.php';
 require_once __DIR__ . '/../../config/database.php';
+require_once __DIR__ . '/../../includes/flash.php';
 
 $pageTitle  = 'Daftar Barang';
 $activeMenu = 'barang';
@@ -52,6 +53,8 @@ include __DIR__ . '/../../includes/sidebar.php';
         <a href="tambah.php" class="btn btn-primary">+ Tambah Barang</a>
     </div>
 </div>
+
+<?php renderFlash(); ?>
 
 <div class="toolbar">
     <form method="get" action="index.php" class="search-form">
